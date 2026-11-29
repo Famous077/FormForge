@@ -321,3 +321,18 @@ div[role="menuitem"] {
 }
 .ff-welcome li b { display: block; font-size: 1.05rem; }
 .ff-welcome li span { color: var(--ff-muted); font-size: .95rem; }
+
+/* =========================================================
+   ICON FIX
+   The custom font rules above also hit Streamlit's icon font,
+   so icons (like the expander arrow) showed their names as text,
+   e.g. "keyboard_arrow_right" on top of "Camera not working?".
+   Give icons their own font back.
+========================================================= */
+
+.block-container [data-testid="stIconMaterial"],
+[data-testid="stSidebar"] [data-testid="stIconMaterial"],
+.block-container [data-testid="stExpanderIcon"],
+.block-container .material-symbols-rounded {
+  font-family: "Material Symbols Rounded" !important;
+}

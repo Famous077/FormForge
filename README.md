@@ -13,7 +13,7 @@
 - **Workout planning.** Set the number of sets and reps and the rest time between sets. The app shows a rest countdown and gives you camera-placement tips for each exercise.
 - **Session summary** after each workout: reps, sets, duration, form score and the issue to work on.
 - **Progress dashboard.** Shows total reps, active time, average form and your daily streak. It also has a reps-per-day chart and a form-score trend, with an exercise filter.
-- **Accounts.** Sign in with a name, with an optional PIN that is hashed with PBKDF2.
+- **Accounts.** Sign in with a name, protected by a required PIN (hashed with PBKDF2).
 
 Supported exercises: **Squats, Push-ups, Biceps Curls, Shoulder Press, Lunges.**
 

@@ -1,6 +1,6 @@
 import streamlit as st
 
-from services.persistence.exercise_repository import authenticate, set_pin
+from services.persistence.exercise_repository import authenticate
 
 
 def render_login_wall():
@@ -17,12 +17,12 @@ def render_login_wall():
         unsafe_allow_html=True,
     )
     st.markdown("#### What should we call you?")
-    st.caption("First time here? Just type a name and you're in. Add a PIN if you don't want anyone else using it.")
+    st.caption("First time here? Pick a name and a PIN. You'll use the same PIN every time you log in.")
 
     with st.form("login_form", clear_on_submit=False):
         username = st.text_input("Your name", placeholder="e.g. Rahul", max_chars=40)
-        pin = st.text_input("PIN (optional)", type="password", max_chars=12,
-                            help="Only needed if you set one before.")
+        pin = st.text_input("PIN", type="password", max_chars=12, placeholder="At least 4 characters",
+                            help="New here? This becomes your PIN. Been here before? Use the one you picked.")
         submitted = st.form_submit_button("Let's go", type="primary", use_container_width=True)
 
     if submitted:
@@ -39,15 +39,7 @@ def render_login_wall():
 
 
 def render_account_controls():
-    """Sidebar widgets: optional PIN setup and logout."""
-    if not st.session_state.get("has_pin"):
-        with st.expander("🔒 Lock your name with a PIN"):
-            pin = st.text_input("Pick a PIN", type="password", max_chars=12, key="new_pin")
-            if st.button("Save PIN", key="save_pin") and pin:
-                set_pin(st.session_state.user_id, pin)
-                st.session_state.has_pin = True
-                st.success("Done. You'll need this PIN next time.")
-
+    """Sidebar logout button (every account has a PIN now, so no PIN setup here)."""
     if st.button("Log out", key="logout_button", disabled=st.session_state.get("workout_started", False)):
         for key in list(st.session_state.keys()):
             del st.session_state[key]

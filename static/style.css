@@ -326,7 +326,7 @@ div[role="menuitem"] {
    ICON FIX
    The custom font rules above also hit Streamlit's icon font,
    so icons (like the expander arrow) showed their names as text,
-   e.g. "keyboard_arrow_right" on top of "Camera not working?".
+   e.g. "keyboard_arrow_right" on top of "Camera is not working?".
    Give icons their own font back.
 ========================================================= */
 

@@ -309,7 +309,7 @@ def render_connect_help(ctx):
         ss.connect_started = None
         status_banner("info", "Press START above the video", "Then allow camera access when your browser asks.")
 
-    with st.expander("Camera not working?", expanded=connecting and ss.connect_started is not None
+    with st.expander("Camera is not working?", expanded=connecting and ss.connect_started is not None
                      and time.time() - ss.connect_started > CONNECT_TIMEOUT_S):
         st.markdown(
             """

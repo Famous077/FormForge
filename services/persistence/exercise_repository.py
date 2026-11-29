@@ -116,18 +116,32 @@ def get_or_create_user(username):
     return get_user(username) or create_user(username)
 
 
-def authenticate(username, pin=None):
-    """Return (user, error). New usernames are registered (with the PIN if given).
+MIN_PIN_LENGTH = 4
 
-    Existing users with a PIN must provide it; users without one can log in by name.
+
+def authenticate(username, pin):
+    """Return (user, error). A PIN is always required.
+
+    - New name: the account is created with this PIN.
+    - Existing name with a PIN: the PIN must match.
+    - Older account made before PINs were required: this PIN gets saved to it.
     """
     username = (username or "").strip()
+    pin = (pin or "").strip()
     if not username:
         return None, "Type a name first."
+    if not pin:
+        return None, "Enter a PIN to continue."
+    if len(pin) < MIN_PIN_LENGTH:
+        return None, f"Your PIN needs at least {MIN_PIN_LENGTH} characters."
+
     user = get_user(username)
     if user is None:
-        return create_user(username, pin or None), None
-    if user["pin_hash"] and (not pin or not _verify_pin(pin, user["pin_hash"])):
+        return create_user(username, pin), None
+    if not user["pin_hash"]:
+        set_pin(user["id"], pin)
+        return get_user(username), None
+    if not _verify_pin(pin, user["pin_hash"]):
         return None, "That PIN doesn't match this name. Try again?"
     return user, None
 

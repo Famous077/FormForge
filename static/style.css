@@ -179,3 +179,145 @@ div[role="menuitem"] {
   background-color: #181D2A !important;
   color: #fff;
 }
+
+/* =========================================================
+   FORMFORGE COMPONENTS (v2)
+   accent matches the landing page
+========================================================= */
+
+:root {
+  --ff-accent: #e8501c;
+  --ff-card: #181D2A;
+  --ff-line: rgba(255, 255, 255, 0.08);
+  --ff-muted: rgba(255, 255, 255, 0.6);
+  --ff-ok: #5fd08a;
+  --ff-warn: #f0a83c;
+  --ff-bad: #ff6b5a;
+  --ff-info: #7fb2ff;
+}
+
+/* primary buttons stand out */
+.stButton button[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+  background-color: var(--ff-accent) !important;
+  border-color: var(--ff-accent) !important;
+  color: #fff !important;
+  font-weight: 700 !important;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  padding: .7rem 1rem !important;
+}
+.stButton button[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+  filter: brightness(1.1);
+}
+
+/* hidden audio players (sound still plays) */
+.st-key-ff_audio_coach,
+.st-key-ff_audio_fx {
+  display: none !important;
+}
+
+/* header */
+.ff-header { margin: -1rem 0 1.4rem; }
+.ff-brand, .ff-side-brand {
+  font-weight: 800; font-size: 2.2rem; letter-spacing: .02em; line-height: 1;
+}
+.ff-brand span, .ff-side-brand span { color: var(--ff-accent); }
+.ff-side-brand { font-size: 1.6rem; margin-bottom: .3rem; }
+.ff-tagline { color: var(--ff-muted); margin-top: .45rem; font-size: 1.02rem; }
+
+/* tabs */
+.stTabs [data-baseweb="tab"] { font-size: 1rem; padding: .5rem 1rem; }
+.stTabs [aria-selected="true"] { color: var(--ff-accent) !important; }
+.stTabs [data-baseweb="tab-highlight"] { background-color: var(--ff-accent) !important; }
+
+/* coach bubble */
+.ff-coach {
+  display: flex; gap: .9rem; align-items: flex-start;
+  background: var(--ff-card); border: 1px solid var(--ff-line);
+  border-left: 3px solid var(--ff-accent);
+  padding: .85rem 1rem; margin: .2rem 0 1rem; font-size: 1.05rem;
+}
+.ff-coach-tag {
+  font-size: .72rem; font-weight: 700; letter-spacing: .12em;
+  color: var(--ff-accent); padding-top: .2rem; white-space: nowrap;
+}
+
+/* status banner */
+.ff-banner {
+  display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: baseline;
+  padding: .8rem 1rem; margin: .8rem 0; border: 1px solid var(--ff-line);
+  border-left: 4px solid var(--ff-info); background: var(--ff-card);
+}
+.ff-banner strong { font-size: 1.15rem; }
+.ff-banner span { color: var(--ff-muted); }
+.ff-banner.ff-ok { border-left-color: var(--ff-ok); }
+.ff-banner.ff-ok strong { color: var(--ff-ok); }
+.ff-banner.ff-warn { border-left-color: var(--ff-warn); }
+.ff-banner.ff-warn strong { color: var(--ff-warn); }
+.ff-banner.ff-bad { border-left-color: var(--ff-bad); }
+.ff-banner.ff-bad strong { color: var(--ff-bad); }
+.ff-banner.ff-info strong { color: var(--ff-info); }
+
+/* big stats */
+.ff-stats {
+  display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 1px;
+  background: var(--ff-line); border: 1px solid var(--ff-line); margin: .4rem 0 .6rem;
+}
+.ff-stat { background: var(--ff-card); padding: .9rem 1rem; }
+.ff-stat-label {
+  font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--ff-muted);
+}
+.ff-stat-value { font-size: 2rem; font-weight: 700; line-height: 1.15; margin-top: .2rem; }
+.ff-hero-stat .ff-stat-value { font-size: 3rem; color: var(--ff-accent); }
+.ff-good .ff-stat-value { color: var(--ff-ok); }
+.ff-bad .ff-stat-value { color: var(--ff-bad); }
+@media (max-width: 640px) {
+  .ff-stats { grid-template-columns: 1fr 1fr; }
+  .ff-hero-stat .ff-stat-value { font-size: 2.4rem; }
+}
+
+/* exercise details row */
+.ff-details {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .6rem;
+}
+.ff-details div {
+  border: 1px solid var(--ff-line); padding: .55rem .75rem; font-size: 1rem;
+}
+.ff-details span {
+  display: block; font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ff-muted);
+}
+
+/* progress bar in accent */
+.stProgress > div > div > div > div { background-color: var(--ff-accent) !important; }
+
+/* sidebar bits */
+.ff-tip {
+  font-size: .9rem; color: var(--ff-muted); border-left: 2px solid var(--ff-accent);
+  padding: .3rem 0 .3rem .7rem; margin: .4rem 0 1rem;
+}
+.ff-plan {
+  background: var(--ff-card); border: 1px solid var(--ff-line); padding: .8rem 1rem; margin-bottom: .8rem;
+}
+.ff-plan div { font-weight: 700; font-size: 1.1rem; }
+.ff-plan span { color: var(--ff-muted); }
+
+/* welcome card */
+.ff-welcome {
+  border: 1px solid var(--ff-line); background: var(--ff-card); padding: 1.6rem 1.6rem .6rem; margin-top: .5rem;
+}
+.ff-welcome h3 { margin: 0 0 .3rem; font-size: 1.5rem; }
+.ff-welcome > p { color: var(--ff-muted); margin-bottom: 1.2rem; }
+.ff-welcome ol { list-style: none; padding: 0; margin: 0; counter-reset: step; }
+.ff-welcome li {
+  counter-increment: step; position: relative; padding: .9rem 0 .9rem 3rem;
+  border-top: 1px solid var(--ff-line);
+}
+.ff-welcome li::before {
+  content: counter(step); position: absolute; left: 0; top: .85rem;
+  width: 2rem; height: 2rem; display: grid; place-items: center;
+  background: var(--ff-accent); color: #fff; font-weight: 800;
+}
+.ff-welcome li b { display: block; font-size: 1.05rem; }
+.ff-welcome li span { color: var(--ff-muted); font-size: .95rem; }

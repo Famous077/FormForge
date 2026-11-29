@@ -1,7 +1,9 @@
+import base64
 import os
+
 import streamlit as st
 import streamlit.components.v1 as components
-import base64
+
 
 def load_css(file_path):
   if os.path.exists(file_path):
@@ -10,13 +12,20 @@ def load_css(file_path):
 
 
 def inject_local_font(font_path, font_name):
-  font_path = os.path.join(os.getcwd(), "static", "AdobeClean.otf")
   if not os.path.exists(font_path):
-    return 
+    return
 
   with open(font_path, "rb") as f:
     encoded_font = base64.b64encode(f.read()).decode()
-    
+
+  # Register the font on the main Streamlit page (style.css references it by name)
+  st.markdown(
+      f"<style>@font-face {{font-family: '{font_name}'; "
+      f"src: url('data:font/otf;base64,{encoded_font}') format('opentype'); "
+      f"font-weight: 100 900; font-style: normal;}}</style>",
+      unsafe_allow_html=True,
+  )
+
   components.html(
       f"""
         <script>

@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormForge — a form coach that watches every rep</title>
+<meta name="description" content="FormForge counts your reps through your webcam, checks your form on every one, and tells you out loud when something slips. Squats, push-ups, curls, presses and lunges.">
+<meta property="og:title" content="FormForge — a form coach that watches every rep">
+<meta property="og:description" content="Webcam rep counting and spoken form correction for five bodyweight and dumbbell lifts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f3efe6;
+    --paper-2: #e9e3d6;
+    --ink: #161514;
+    --ink-2: #4a4640;
+    --ink-3: #8a847a;
+    --rule: #cfc7b7;
+    --signal: #e8501c;
+    --ok: #2f7a4b;
+    --panel: #161514;
+    --panel-ink: #f3efe6;
+    --display: "Barlow Condensed", "Arial Narrow", sans-serif;
+    --sans: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #141311; --paper-2: #1c1b18; --ink: #ece7dc; --ink-2: #b9b2a4;
+      --ink-3: #7d776c; --rule: #34312b; --panel: #0b0b0a; --panel-ink: #ece7dc;
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #141311; --paper-2: #1c1b18; --ink: #ece7dc; --ink-2: #b9b2a4;
+    --ink-3: #7d776c; --rule: #34312b; --panel: #0b0b0a; --panel-ink: #ece7dc;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font: 400 17px/1.6 var(--sans);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } }
+
+  /* ---------- top bar ---------- */
+  header.bar {
+    border-bottom: 1px solid var(--rule);
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+    backdrop-filter: blur(6px);
+  }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+  .logo { font: 800 24px/1 var(--display); letter-spacing: .02em; text-transform: uppercase; text-decoration: none; }
+  .logo span { color: var(--signal); }
+  .bar nav { display: flex; gap: 28px; align-items: center; font-size: 15px; }
+  .bar nav a { text-decoration: none; color: var(--ink-2); }
+  .bar nav a:hover { color: var(--ink); }
+  .bar nav a.btn { color: var(--paper); }
+  .bar nav a.btn:hover { color: #fff; }
+  @media (max-width: 720px) { .bar nav a.hide-sm { display: none; } }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    font: 700 17px/1 var(--display); letter-spacing: .06em; text-transform: uppercase;
+    padding: 14px 22px; text-decoration: none; border: 2px solid var(--ink);
+    background: var(--ink); color: var(--paper); transition: transform .12s, background .12s;
+  }
+  .btn:hover { background: var(--signal); border-color: var(--signal); color: #fff; }
+  .btn:active { transform: translateY(1px); }
+  .btn.small { padding: 9px 14px; font-size: 15px; }
+  .btn.ghost { background: transparent; color: var(--ink); }
+  .btn.ghost:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* ---------- hero ---------- */
+  .hero { padding: 64px 0 40px; }
+  .hero .wrap { display: grid; grid-template-columns: 1.05fr .95fr; gap: 56px; align-items: center; }
+  @media (max-width: 900px) { .hero .wrap { grid-template-columns: 1fr; gap: 36px; } .hero { padding-top: 40px; } }
+  .eyebrow { font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  .eyebrow b { color: var(--signal); font-weight: 500; }
+  h1 {
+    font: 800 clamp(48px, 7.4vw, 92px)/.9 var(--display); text-transform: uppercase;
+    letter-spacing: -.005em; margin: 18px 0 22px;
+  }
+  h1 em { font-style: normal; color: var(--signal); }
+  .lede { font-size: 19px; color: var(--ink-2); max-width: 34em; margin: 0 0 30px; }
+  .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .fine { font: 400 13px/1.5 var(--mono); color: var(--ink-3); margin-top: 16px; }
+
+  /* ---------- live demo panel ---------- */
+  .monitor { margin: 0; background: var(--panel); color: var(--panel-ink); border-radius: 4px; overflow: hidden; }
+  .monitor .chrome {
+    display: flex; justify-content: space-between; padding: 10px 14px;
+    font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase;
+    border-bottom: 1px solid #2a2825; color: #9b958a;
+  }
+  .rec { display: inline-flex; align-items: center; gap: 7px; }
+  .rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); animation: blink 1.4s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .monitor svg { display: block; width: 100%; height: auto; }
+  .readout {
+    display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #2a2825;
+    font-family: var(--mono);
+  }
+  .readout div { padding: 12px 14px; border-right: 1px solid #2a2825; }
+  .readout div:last-child { border-right: 0; }
+  .readout small { display: block; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: #8a847a; }
+  .readout strong { font: 600 22px/1.2 var(--display); letter-spacing: .03em; }
+  .status-bad { color: var(--signal); }
+  .status-ok { color: #6fcf8e; }
+  @media (max-width: 480px) { .readout strong { font-size: 18px; } .readout div { padding: 10px; } }
+
+  /* ---------- sections ---------- */
+  section { padding: 84px 0; border-top: 1px solid var(--rule); }
+  @media (max-width: 560px) { section { padding: 56px 0; } }
+  .sec-head { display: grid; grid-template-columns: 180px 1fr; gap: 32px; margin-bottom: 44px; }
+  @media (max-width: 760px) { .sec-head { grid-template-columns: 1fr; gap: 10px; } }
+  .sec-num { font: 500 13px/1.8 var(--mono); color: var(--ink-3); letter-spacing: .06em; text-transform: uppercase; }
+  h2 { font: 800 clamp(34px, 4.6vw, 56px)/.95 var(--display); text-transform: uppercase; margin: 0 0 14px; }
+  .sec-head p { color: var(--ink-2); max-width: 38em; margin: 0; }
+
+  /* steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 2px solid var(--ink); }
+  @media (max-width: 860px) { .steps { grid-template-columns: 1fr; } }
+  .step { padding: 26px 26px 30px 0; border-right: 1px solid var(--rule); }
+  .step + .step { padding-left: 26px; }
+  .step:last-child { border-right: 0; }
+  @media (max-width: 860px) {
+    .step, .step + .step { padding: 22px 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+  }
+  .step .n { font: 800 54px/1 var(--display); color: var(--signal); }
+  .step h3 { font: 700 24px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin: 14px 0 8px; }
+  .step p { color: var(--ink-2); margin: 0; font-size: 16px; }
+  .step code { font: 500 13.5px var(--mono); background: var(--paper-2); padding: 1px 5px; }
+
+  /* exercise table */
+  .lifts { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .lifts th {
+    text-align: left; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-3); padding: 0 16px 12px 0; border-bottom: 2px solid var(--ink);
+  }
+  .lifts td { padding: 18px 16px 18px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .lifts td:first-child { font: 700 26px/1 var(--display); text-transform: uppercase; white-space: nowrap; width: 26%; }
+  .lifts td.mono { font: 400 14px/1.5 var(--mono); color: var(--ink-2); white-space: nowrap; }
+  .tag { display: inline-block; font: 500 12.5px/1 var(--mono); border: 1px solid var(--ink-3); padding: 5px 8px; margin: 0 6px 6px 0; color: var(--ink-2); }
+  @media (max-width: 760px) {
+    .lifts thead { display: none; }
+    .lifts, .lifts tbody, .lifts tr, .lifts td { display: block; width: 100%; }
+    .lifts tr { border-bottom: 1px solid var(--rule); padding: 18px 0; }
+    .lifts td { border: 0; padding: 4px 0; }
+    .lifts td.mono { white-space: normal; }
+  }
+
+  /* coach quotes */
+  .coach { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 2px solid var(--ink); }
+  @media (max-width: 860px) { .coach { grid-template-columns: 1fr; } }
+  .coach > div { padding: 30px; }
+  .coach > div + div { border-left: 2px solid var(--ink); }
+  @media (max-width: 860px) { .coach > div + div { border-left: 0; border-top: 2px solid var(--ink); } }
+  .log { font: 400 14.5px/1.7 var(--mono); margin: 0; padding: 0; list-style: none; }
+  .log li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--rule); }
+  .log li:last-child { border-bottom: 0; }
+  .log time { color: var(--ink-3); }
+  .log .ev { color: var(--signal); }
+  .coach h3 { font: 700 26px/1.05 var(--display); text-transform: uppercase; margin: 0 0 12px; }
+  .coach p { color: var(--ink-2); margin: 0 0 14px; font-size: 16px; }
+  .coach p:last-child { margin-bottom: 0; }
+
+  /* facts strip */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+  @media (max-width: 860px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  .fact { padding: 24px 20px 6px 0; }
+  .fact strong { display: block; font: 800 46px/1 var(--display); }
+  .fact span { color: var(--ink-2); font-size: 15px; }
+
+  /* final cta */
+  .final { background: var(--ink); color: var(--paper); border-top: 0; }
+  .final h2 { color: var(--paper); font-size: clamp(42px, 6.4vw, 84px); max-width: 12em; }
+  .final p { color: color-mix(in srgb, var(--paper) 70%, transparent); max-width: 34em; margin: 0 0 30px; }
+  .final .btn { background: var(--signal); border-color: var(--signal); color: #fff; }
+  .final .btn:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+  .final .btn.ghost { background: transparent; border-color: color-mix(in srgb, var(--paper) 50%, transparent); color: var(--paper); }
+
+  footer { padding: 28px 0 40px; font: 400 13px/1.6 var(--mono); color: var(--ink-3); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  footer a { color: var(--ink-2); }
+
+  @media (prefers-reduced-motion: reduce) { .rec i { animation: none; } }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#">Form<span>Forge</span></a>
+    <nav>
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#lifts">Exercises</a>
+      <a class="hide-sm" href="#coach">The coach</a>
+      <a class="btn small" data-app href="#">Open app</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow"><b>●</b> Webcam form coach — 5 exercises</div>
+        <h1>Every rep,<br>counted <em>honestly.</em></h1>
+        <p class="lede">
+          FormForge watches you train through your webcam, tracks your joints frame by frame,
+          and only counts the reps you actually finish. Cut a squat short or let your hips sag,
+          and it tells you — out loud, mid-set.
+        </p>
+        <div class="cta-row">
+          <a class="btn" data-app href="#">
+            Start a workout
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+          </a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <p class="fine">Runs in your browser · no install · sign in with just a name</p>
+      </div>
+
+      <figure class="monitor" aria-label="Animated example of FormForge tracking a squat">
+        <div class="chrome">
+          <span class="rec"><i></i> Live · Squats</span>
+          <span id="setLabel">Set 1 / 3</span>
+        </div>
+        <svg id="stage" viewBox="0 0 480 360" role="img" aria-hidden="true">
+          <defs>
+            <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M24 0H0V24" fill="none" stroke="#24221f" stroke-width="1"/>
+            </pattern>
+          </defs>
+          <rect width="480" height="360" fill="url(#grid)"/>
+          <line x1="40" y1="322" x2="440" y2="322" stroke="#3a3733" stroke-width="2"/>
+          <!-- depth line -->
+          <line id="depthLine" x1="120" x2="380" stroke="#e8501c" stroke-width="1" stroke-dasharray="4 5" opacity=".55"/>
+          <text id="depthText" x="384" fill="#e8501c" font-family="IBM Plex Mono" font-size="10" opacity=".8">DEPTH</text>
+          <g id="body" stroke-linecap="round" stroke-linejoin="round" fill="none"></g>
+          <path id="kneeArc" fill="none" stroke="#f3efe6" stroke-width="1.5" opacity=".7"/>
+          <text id="kneeLabel" fill="#f3efe6" font-family="IBM Plex Mono" font-size="13"></text>
+          <rect x="16" y="16" width="150" height="30" fill="#0b0b0a" opacity=".75"/>
+          <text id="flag" x="26" y="36" font-family="IBM Plex Mono" font-size="13" fill="#6fcf8e">TRACKING</text>
+        </svg>
+        <div class="readout">
+          <div><small>Reps</small><strong id="reps">0</strong></div>
+          <div><small>Knee</small><strong id="knee">175°</strong></div>
+          <div><small>Depth</small><strong id="depth" class="status-ok">—</strong></div>
+          <div><small>Form</small><strong id="form">100%</strong></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">01 — How it works</div>
+        <div>
+          <h2>Pick a lift. Press start.<br>Move.</h2>
+          <p>No straps, no app store, no account form. A laptop camera and enough floor to see you head to toe is the whole setup.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="n">1</div>
+          <h3>Plan the set</h3>
+          <p>Choose an exercise, how many sets, reps per set and how long to rest between them. The sidebar tells you where to put the camera for that lift.</p>
+        </div>
+        <div class="step">
+          <div class="n">2</div>
+          <h3>Train on camera</h3>
+          <p>A pose model maps 33 points on your body every frame. Joint angles are smoothed and a position has to hold for a few frames before it counts — so jitter never adds a phantom rep.</p>
+        </div>
+        <div class="step">
+          <div class="n">3</div>
+          <h3>Hear what slipped</h3>
+          <p>When form breaks, the skeleton turns orange and the coach speaks a short correction. After the workout you get a summary: reps, sets, time, form score and the one thing to fix next time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="lifts">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">02 — Exercises</div>
+        <div>
+          <h2>Five lifts.<br>Specific checks for each.</h2>
+          <p>A squat and a curl fail in different ways, so each exercise has its own rules — not a generic "good posture" score.</p>
+        </div>
+      </div>
+      <table class="lifts">
+        <thead><tr><th>Exercise</th><th>What it checks</th><th>A rep counts when</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Squats</td>
+            <td><span class="tag">depth</span><span class="tag">forward lean</span></td>
+            <td class="mono">knee &lt; 100° then &gt; 160°<br>shallow reps flagged, not counted</td>
+          </tr>
+          <tr>
+            <td>Push-ups</td>
+            <td><span class="tag">body line</span><span class="tag">hip sag</span><span class="tag">hips piked</span></td>
+            <td class="mono">elbow &lt; 90° then &gt; 160°</td>
+          </tr>
+          <tr>
+            <td>Biceps curls</td>
+            <td><span class="tag">torso swing</span><span class="tag">elbow drift</span></td>
+            <td class="mono">elbow &lt; 50° then &gt; 160°</td>
+          </tr>
+          <tr>
+            <td>Shoulder press</td>
+            <td><span class="tag">lockout</span><span class="tag">lower-back arch</span></td>
+            <td class="mono">elbow &gt; 160° then back &lt; 90°</td>
+          </tr>
+          <tr>
+            <td>Lunges</td>
+            <td><span class="tag">front-knee depth</span><span class="tag">balance</span></td>
+            <td class="mono">front knee &lt; 100° then &gt; 160°</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="coach">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="sec-num">03 — The coach</div>
+        <div>
+          <h2>Talks when it matters.<br>Quiet when it doesn't.</h2>
+          <p>A coach that comments on every frame is noise. FormForge speaks at the start, between sets, when it sees a real fault, and when you lose the frame — with cooldowns so it never nags.</p>
+        </div>
+      </div>
+      <div class="coach">
+        <div>
+          <ul class="log" aria-label="Example coaching log">
+            <li><time>00:02</time><span><span class="ev">start</span> — Feet shoulder-width, chest up. Let's go.</span></li>
+            <li><time>00:31</time><span><span class="ev">fault</span> — Sit deeper, get your thighs to parallel.</span></li>
+            <li><time>00:58</time><span><span class="ev">set 1</span> — That's ten. Breathe, you've got sixty seconds.</span></li>
+            <li><time>02:14</time><span><span class="ev">fault</span> — You're tipping forward, keep your chest proud.</span></li>
+            <li><time>03:40</time><span><span class="ev">ended</span> — 2 of 3 sets done, 1 set still remaining.</span></li>
+          </ul>
+        </div>
+        <div>
+          <h3>No fake praise</h3>
+          <p>Stop early and it won't tell you "great job". It tells you how many sets are left.</p>
+          <h3>Works without a key</h3>
+          <p>Live coaching runs on a language model for natural phrasing. If it's unavailable, built-in cues take over and nothing else changes.</p>
+          <h3>Your history, tracked</h3>
+          <p>Reps per day, form score per session and your training streak, all on a progress tab — so you can see whether the corrections are sticking.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="facts">
+        <div class="fact"><strong>33</strong><span>body landmarks tracked per frame</span></div>
+        <div class="fact"><strong>5</strong><span>exercises, each with its own rules</span></div>
+        <div class="fact"><strong>3</strong><span>frames a position must hold to count</span></div>
+        <div class="fact"><strong>0</strong><span>things to install</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="final">
+    <div class="wrap">
+      <h2>Your next set is the test.</h2>
+      <p>Open FormForge, stand where the camera can see you, and find out how many of your reps actually count.</p>
+      <div class="cta-row">
+        <a class="btn" data-app href="#">
+          Try FormForge
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>FormForge — built with MediaPipe, Streamlit and a lot of squats.</span>
+    <span>Not medical advice. Train within your limits.</span>
+  </div>
+</footer>
+
+<script>
+  /* ====== Set your deployed Streamlit URL here ====== */
+  const APP_URL = "https://formforge.streamlit.app";
+
+  document.querySelectorAll("[data-app]").forEach(a => {
+    a.href = APP_URL;
+    a.target = "_blank";
+    a.rel = "noopener";
+  });
+
+  /* ====== Live squat demo: same rules as the real detector ====== */
+  (function () {
+    const body = document.getElementById("body");
+    const $ = id => document.getElementById(id);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const ANKLE = { x: 236, y: 316 };
+    const SHIN = 74, THIGH = 78, TORSO = 90, UPPER = 50, FORE = 46;
+    const DOWN = 100, UP = 160, DESCENT = 140;
+    // rep depths: every 4th rep is too shallow, like a real tired set
+    const plan = [86, 84, 88, 124, 85, 87, 83, 126];
+    const REP_MS = 2600;
+
+    let reps = 0, good = 0, shallowCount = 0, stage = "up", shallowFlag = false, repIndex = 0, setNo = 1;
+    const t0 = performance.now();
+
+    const rad = d => d * Math.PI / 180;
+    const rot = (v, a) => ({ x: v.x * Math.cos(a) - v.y * Math.sin(a), y: v.x * Math.sin(a) + v.y * Math.cos(a) });
+
+    function pose(knee) {
+      const bend = 180 - knee;
+      const shinTilt = rad(bend * 0.42);                      // shin leans forward
+      const kneePt = { x: ANKLE.x + SHIN * Math.sin(shinTilt), y: ANKLE.y - SHIN * Math.cos(shinTilt) };
+      const toAnkle = { x: (ANKLE.x - kneePt.x) / SHIN, y: (ANKLE.y - kneePt.y) / SHIN };
+      const th = rot(toAnkle, rad(knee));                      // thigh makes `knee` deg with shin
+      const hip = { x: kneePt.x + THIGH * th.x, y: kneePt.y + THIGH * th.y };
+      const lean = rad(8 + bend * 0.38);
+      const shoulder = { x: hip.x + TORSO * Math.sin(lean), y: hip.y - TORSO * Math.cos(lean) };
+      const armA = rad(80 + bend * 0.1);                       // arms reach forward for balance
+      const elbow = { x: shoulder.x + UPPER * Math.sin(armA), y: shoulder.y + UPPER * Math.cos(armA) * 0.25 };
+      const wrist = { x: elbow.x + FORE, y: elbow.y - 4 };
+      const head = { x: shoulder.x + 10 * Math.sin(lean), y: shoulder.y - 24 };
+      return { kneePt, hip, shoulder, elbow, wrist, head };
+    }
+
+    function draw(knee, bad) {
+      const p = pose(knee);
+      const c = bad ? "#e8501c" : "#6fcf8e";
+      const seg = (a, b) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${c}" stroke-width="7"/>`;
+      const dot = q => `<circle cx="${q.x}" cy="${q.y}" r="6" fill="#f0a83c" stroke="none"/>`;
+      const toe = { x: ANKLE.x + 30, y: ANKLE.y + 4 };
+      body.innerHTML =
+        seg(ANKLE, toe) + seg(ANKLE, p.kneePt) + seg(p.kneePt, p.hip) + seg(p.hip, p.shoulder) +
+        seg(p.shoulder, p.elbow) + seg(p.elbow, p.wrist) +
+        `<circle cx="${p.head.x}" cy="${p.head.y}" r="15" stroke="${c}" stroke-width="5"/>` +
+        [ANKLE, p.kneePt, p.hip, p.shoulder, p.elbow, p.wrist].map(dot).join("");
+
+      // knee angle arc
+      const a1 = Math.atan2(ANKLE.y - p.kneePt.y, ANKLE.x - p.kneePt.x);
+      const a2 = Math.atan2(p.hip.y - p.kneePt.y, p.hip.x - p.kneePt.x);
+      const r = 26;
+      const s = { x: p.kneePt.x + r * Math.cos(a1), y: p.kneePt.y + r * Math.sin(a1) };
+      const e = { x: p.kneePt.x + r * Math.cos(a2), y: p.kneePt.y + r * Math.sin(a2) };
+      $("kneeArc").setAttribute("d", `M${s.x} ${s.y} A${r} ${r} 0 0 1 ${e.x} ${e.y}`);
+      const lbl = $("kneeLabel");
+      lbl.setAttribute("x", p.kneePt.x + 34); lbl.setAttribute("y", p.kneePt.y + 4);
+      lbl.textContent = Math.round(knee) + "°";
+
+      // depth reference = hip height at 100° knee
+      const ref = pose(DOWN).hip.y;
+      $("depthLine").setAttribute("y1", ref); $("depthLine").setAttribute("y2", ref);
+      $("depthText").setAttribute("y", ref + 3);
+    }
+
+    function step(now) {
+      const elapsed = now - t0;
+      const phase = (elapsed % REP_MS) / REP_MS;
+      const idx = Math.floor(elapsed / REP_MS);
+      const target = plan[idx % plan.length];
+      // ease down and up with a short hold at the bottom
+      const e = phase < .42 ? phase / .42 : phase < .55 ? 1 : 1 - (phase - .55) / .45;
+      const k = 175 - (175 - target) * (0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, e))));
+
+      // same state machine as detectors/squat.py
+      if (k < DOWN && stage !== "down") { stage = "down"; shallowFlag = false; }
+      else if (k < DESCENT && stage === "up") { stage = "descending"; }
+      if (k >= UP) {
+        if (stage === "down") { reps++; good++; shallowFlag = false; }
+        else if (stage === "descending") { shallowFlag = true; shallowCount++; }
+        stage = "up";
+      }
+      if (idx !== repIndex) { repIndex = idx; if (reps >= 30) { reps = good = shallowCount = 0; } }
+      setNo = Math.min(3, Math.floor(reps / 10) + 1);
+
+      const bad = shallowFlag || (stage === "descending" && target > DOWN && phase > .4 && phase < .6);
+      draw(k, bad);
+
+      $("reps").textContent = reps;
+      $("knee").textContent = Math.round(k) + "°";
+      // form % = clean reps / attempts (shallow attempts count against you)
+      const attempts = reps + shallowCount;
+      const score = attempts ? Math.round(100 * good / attempts) : 100;
+      $("form").textContent = score + "%";
+      const depth = $("depth"), flag = $("flag");
+      if (shallowFlag) {
+        depth.textContent = "TOO HIGH"; depth.className = "status-bad";
+        flag.textContent = "SQUAT DEEPER"; flag.setAttribute("fill", "#e8501c");
+      } else if (stage === "down") {
+        depth.textContent = "GOOD"; depth.className = "status-ok";
+        flag.textContent = "GOOD DEPTH"; flag.setAttribute("fill", "#6fcf8e");
+      } else {
+        depth.textContent = stage === "up" ? "—" : "GOING"; depth.className = "status-ok";
+        flag.textContent = "TRACKING"; flag.setAttribute("fill", "#6fcf8e");
+      }
+      $("setLabel").textContent = `Set ${setNo} / 3`;
+      if (!reduce) requestAnimationFrame(step);
+    }
+
+    if (reduce) { draw(95, false); } else { requestAnimationFrame(step); }
+  })();
+</script>
+</body>
+</html>

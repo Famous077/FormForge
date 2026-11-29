@@ -47,9 +47,13 @@ def _secret(name, default=None):
 def get_ice_servers():
     """ICE servers from secrets (`[[ICE_SERVERS]]` entries in secrets.toml) or STUN only."""
     servers = _secret("ICE_SERVERS")
-    if servers:
-        return [dict(s) for s in servers]
-    return DEFAULT_ICE_SERVERS
+    servers = [dict(s) for s in servers] if servers else DEFAULT_ICE_SERVERS
+    if not st.session_state.get("_ice_logged"):
+        urls = [u for s in servers for u in ([s["urls"]] if isinstance(s.get("urls"), str) else s.get("urls", []))]
+        has_turn = any(u.startswith(("turn:", "turns:")) for u in urls)
+        logging.info("WebRTC: %d ICE server group(s), TURN configured: %s", len(servers), has_turn)
+        st.session_state._ice_logged = True
+    return servers
 
 
 def init_voice_pipeline():
@@ -353,7 +357,9 @@ def render_workout_tab(workout_started):
         key="exercise-analysis",
         mode=WebRtcMode.SENDRECV,
         video_processor_factory=VideoProcessorClass,
-        rtc_configuration={"iceServers": get_ice_servers()},
+        # TURN must reach both sides: the browser AND the server (Streamlit Cloud sits behind NAT)
+        frontend_rtc_configuration={"iceServers": get_ice_servers()},
+        server_rtc_configuration={"iceServers": get_ice_servers()},
         media_stream_constraints={"video": True, "audio": False},
         async_processing=True,
     )

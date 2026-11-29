@@ -10,7 +10,7 @@ EXERCISE_OPTIONS = [SQUATS, PUSHUPS, BICEPS_CURLS, SHOULDER_PRESS, LUNGES]
 CAMERA_TIPS = {
     SQUATS: "Turn sideways to the camera and stand 2 to 3 m back. Head to feet should be in frame.",
     PUSHUPS: "Put the camera on the floor, off to your side. It needs to see your shoulders, hips and feet.",
-    BICEPS_CURLS: "Turn sideways so the camera can see your arm, shoulder and hip.",
+    BICEPS_CURLS: "Turn sideways so the camera can see your whole arm and shoulder. Hips in frame is a bonus, not a must.",
     SHOULDER_PRESS: "Turn sideways and stand about 2 m back. Keep your hands in frame when your arms are up.",
     LUNGES: "Turn sideways and stand 2 to 3 m back. Both legs should stay in frame the whole time.",
 }

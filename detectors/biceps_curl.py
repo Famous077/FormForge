@@ -1,6 +1,6 @@
 import math
 
-from core.base_exercise import L_HIP, L_SHOULDER, R_HIP, R_SHOULDER, BaseExercise
+from core.base_exercise import BaseExercise
 
 
 class BicepsCurlDetector(BaseExercise):
@@ -19,10 +19,15 @@ class BicepsCurlDetector(BaseExercise):
         elbow_drift = abs(landmarks[s["elbow"]].x - landmarks[s["shoulder"]].x)
         shoulder_status = "STABLE" if elbow_drift <= self.ELBOW_DRIFT_TOLERANCE else "ELBOW DRIFTING"
 
-        dx = (landmarks[L_SHOULDER].x + landmarks[R_SHOULDER].x) / 2 - (landmarks[L_HIP].x + landmarks[R_HIP].x) / 2
-        dy = (landmarks[L_SHOULDER].y + landmarks[R_SHOULDER].y) / 2 - (landmarks[L_HIP].y + landmarks[R_HIP].y) / 2
-        torso_lean = self.smooth("torso", math.degrees(math.atan2(abs(dx), abs(dy))) if dy else 0.0)
-        swing_status = "NO SWING" if torso_lean <= self.SWING_THRESHOLD else "SWINGING"
+        # Swing check needs the hips. If they're out of frame (common when standing
+        # close for curls), skip it instead of guessing from off-screen points.
+        if self.visible(landmarks, s["shoulder"], s["hip"]):
+            dx = landmarks[s["shoulder"]].x - landmarks[s["hip"]].x
+            dy = landmarks[s["shoulder"]].y - landmarks[s["hip"]].y
+            torso_lean = self.smooth("torso", math.degrees(math.atan2(abs(dx), abs(dy))) if dy else 0.0)
+            swing_status = "NO SWING" if torso_lean <= self.SWING_THRESHOLD else "SWINGING"
+        else:
+            swing_status = "N/A"
 
         if self.visible(landmarks, s["shoulder"], s["elbow"], s["wrist"]):
             if elbow_angle < self.UP_THRESHOLD:

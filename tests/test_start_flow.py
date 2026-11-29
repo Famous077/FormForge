@@ -83,3 +83,31 @@ def test_clean_text_removes_dashes():
 def test_spoken_cues_have_no_em_dashes():
     for text in FAULT_DESCRIPTIONS.values():
         assert "—" not in text and "The user" not in text
+
+
+# ---------- arm exercises don't need hips ----------
+def _hide_lower_body(lms):
+    for i in (23, 24, 25, 26, 27, 28):  # hips, knees, ankles out of frame
+        lms[i].visibility = 0.05
+    return lms
+
+
+def test_arm_exercises_start_without_hips():
+    lms = _hide_lower_body(pose())
+    assert missing_joints(lms, "Biceps Curls (Dumbbell)") == []
+    assert missing_joints(lms, "Shoulder Press") == []
+    assert missing_joints(lms, "Squats") != []  # legs still needed for squats
+
+
+def test_curl_counts_and_skips_swing_check_without_hips():
+    from detectors.biceps_curl import BicepsCurlDetector
+    out = run(BicepsCurlDetector(), [_hide_lower_body(pose(elbow=e, back_lean_x=0.2)) for e in (170, 40, 170)])
+    assert out["reps"] == 1 and out["good_reps"] == 1   # no swing fault from guessed hips
+    assert out["swing_status"] == "N/A"
+
+
+def test_press_counts_and_skips_back_check_without_hips():
+    from detectors.shoulder_press import ShoulderPressDetector
+    out = run(ShoulderPressDetector(), [_hide_lower_body(pose(elbow=e)) for e in (80, 170, 80)])
+    assert out["reps"] == 1 and out["good_reps"] == 1
+    assert out["back_arch_status"] == "N/A"

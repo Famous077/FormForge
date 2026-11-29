@@ -10,7 +10,6 @@ class ShoulderPressDetector(BaseExercise):
     def _process(self, landmarks):
         s = self.pick_side(landmarks, "elbow")
         elbow_angle = self.smooth("elbow", self.angle(landmarks, s["shoulder"], s["elbow"], s["wrist"]))
-        back_angle = self.smooth("back", self.angle(landmarks, s["shoulder"], s["hip"], s["knee"]))
 
         if elbow_angle >= self.UP_THRESHOLD:
             extension_status = "FULL EXTENSION"
@@ -21,12 +20,18 @@ class ShoulderPressDetector(BaseExercise):
         else:
             extension_status = "START POSITION"
 
-        if back_angle >= 160:
-            back_arch_status = "Neutral"
-        elif back_angle >= 140:
-            back_arch_status = "Slight Arch"
+        # Back-arch check needs hips and knees. Skip it if they're out of frame
+        # rather than judging posture from guessed, off-screen points.
+        if self.visible(landmarks, s["shoulder"], s["hip"], s["knee"]):
+            back_angle = self.smooth("back", self.angle(landmarks, s["shoulder"], s["hip"], s["knee"]))
+            if back_angle >= 160:
+                back_arch_status = "Neutral"
+            elif back_angle >= 140:
+                back_arch_status = "Slight Arch"
+            else:
+                back_arch_status = "Excessive Arch"
         else:
-            back_arch_status = "Excessive Arch"
+            back_arch_status = "N/A"
 
         if self.visible(landmarks, s["shoulder"], s["elbow"], s["wrist"]):
             if elbow_angle > self.UP_THRESHOLD:

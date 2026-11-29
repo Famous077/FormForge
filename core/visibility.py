@@ -10,8 +10,9 @@ MIN_VISIBILITY = 0.6
 REQUIRED_JOINTS = {
     SQUATS: ["shoulder", "hip", "knee", "ankle"],
     PUSHUPS: ["shoulder", "elbow", "wrist", "hip", "ankle"],
-    BICEPS_CURLS: ["shoulder", "elbow", "wrist", "hip"],
-    SHOULDER_PRESS: ["shoulder", "elbow", "wrist", "hip"],
+    # arm exercises: hips are optional (people often stand close to the camera)
+    BICEPS_CURLS: ["shoulder", "elbow", "wrist"],
+    SHOULDER_PRESS: ["shoulder", "elbow", "wrist"],
     LUNGES: ["shoulder", "hip", "knee", "ankle"],
 }
 

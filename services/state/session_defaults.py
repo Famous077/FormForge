@@ -1,5 +1,6 @@
 import streamlit as st
 
+
 def initialize_session_defaults():
   defaults = {
     "reps": 0,
@@ -12,24 +13,42 @@ def initialize_session_defaults():
     "last_notified_workout_complete": False,
     "last_saved_sets_completed": 0,
     "set_cycle_started_at": 0.0,
+    "workout_started_at": 0.0,
+    "rest_until": 0.0,
+    "rest_seconds": 60,
     "last_exercise_type": "Squats",
-    
-    
+
+    # Form tracking (from detectors)
+    "good_reps": 0,
+    "form_score": 100,
+    "last_fault": None,
+    "top_fault": None,
+    "current_faults": [],
+    "rejected_reps": 0,
+
+    # Start flow + sound
+    "phase": "positioning",
+    "countdown": 0,
+    "missing_message": "",
+    "pose_detected": True,
+    "sound_mode": "voice",
+
     #Workout plan (set before starting workout)
     "workout_started": False,
     "plan_exercise": "Squats",
+    "plan_rest_seconds": 60,
     "plan_sets": 3,
     "plan_reps_per_set": 10,
-    
-    
+
+
     #Common Angles
     "knee_angle": 0,
     "back_angle": 0,
     "elbow_angle": 0,
     "front_knee_angle": 0,
     "torso_angle": 0,
-    
-    
+
+
     #Status Fields
     "depth_status": "N/A",
     "body_alignment": "N/A",
@@ -39,10 +58,9 @@ def initialize_session_defaults():
     "extension_status": "N/A",
     "back_arch_status": "N/A",
     "balance_status": "N/A",
-    
+
   }
-  
+
   for key, value in defaults.items():
     if key not in st.session_state:
       st.session_state[key] = value
-      

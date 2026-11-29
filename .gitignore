@@ -9,3 +9,6 @@ Thumbs.db
 data.db
 
 *.log
+.streamlit/secrets.toml
+.pytest_cache/
+.ruff_cache/

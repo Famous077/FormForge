@@ -1,0 +1,6 @@
+# Lightweight deps for tests/linting (no mediapipe/opencv needed for the unit tests)
+streamlit>=1.42.0
+pandas==2.2.3
+pytest>=8.0
+ruff>=0.6
+pre-commit>=3.7
